@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚙️ Industrial OS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0d1a;color:#e2e8f0;font-family:system-ui,sans-serif;font-size:14px}
+.hdr{display:flex;align-items:center;gap:16px;padding:12px 24px;background:#111128;border-bottom:1px solid #1e1e3a;position:sticky;top:0;z-index:100}
+.logo{font-size:18px;font-weight:700;color:#6366f1}
+.live{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;color:#22c55e}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.sum{display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:12px 24px;background:#111128;border-bottom:1px solid #1e1e3a}
+.stat{display:flex;flex-direction:column;align-items:center}
+.stat .v{font-size:20px;font-weight:700}
+.stat .l{font-size:11px;color:#666}
+.divd{width:1px;height:32px;background:#1e1e3a}
+.chips{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.chip{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;color:#fff}
+.tabs{display:flex;gap:4px;padding:10px 24px 0;background:#0d0d1a;border-bottom:1px solid #1e1e3a}
+.tab{padding:7px 18px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;color:#777;background:none;border:none;border-bottom:2px solid transparent}
+.tab.active{color:#fff;border-bottom:2px solid #6366f1;background:#111128}
+.tab:hover:not(.active){color:#ccc}
+.bdg{background:#ef4444;color:#fff;font-size:10px;padding:1px 5px;border-radius:9px;margin-left:4px}
+.panel{display:none;padding:18px 24px}
+.panel.on{display:block}
+.layout2{display:grid;grid-template-columns:1fr 400px;gap:16px}
+@media(max-width:900px){.layout2{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:#13132a;border:1px solid #1e1e3a;border-radius:10px;padding:14px;cursor:pointer;transition:all .15s}
+.card:hover,.card.sel{border-color:#6366f1;background:#1a1a35;box-shadow:0 0 0 2px #6366f130}
+.ctop{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.cname{font-weight:600;font-size:13px}
+.sbadge{font-size:11px;padding:2px 7px;border-radius:9px;font-weight:600}
+.sr{background:#14532d;color:#4ade80}.sf{background:#450a0a;color:#f87171}
+.csub{font-size:11px;color:#555;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+.mets{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px}
+.met{background:#0d0d1a;border-radius:5px;padding:6px 8px}
+.met .ml{font-size:10px;color:#555;margin-bottom:2px}
+.met .mv{font-size:13px;font-weight:600}
+.hrow{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.hrow label{font-size:11px;color:#555;min-width:36px}
+.hbar{flex:1;height:5px;background:#1e1e3a;border-radius:3px;overflow:hidden}
+.hfill{height:100%;border-radius:3px;transition:width .5s}
+.hval{font-size:11px;min-width:22px;text-align:right}
+.utag{text-align:center;padding:4px;border-radius:4px;font-size:10px;font-weight:700;color:#fff;letter-spacing:.5px}
+.dbox{background:#13132a;border-radius:10px;padding:16px;margin-bottom:12px}
+.dbox h3{font-size:13px;margin-bottom:12px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.di{background:#0d0d1a;border-radius:5px;padding:7px 9px}
+.di label{display:block;font-size:10px;color:#555;margin-bottom:2px;text-transform:capitalize}
+.di span{font-size:13px;font-weight:600}
+.rec{text-align:center;padding:9px;border-radius:6px;font-weight:700;font-size:13px;color:#fff;margin-top:12px}
+.ctabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.ctab{background:#0d0d1a;border:1px solid #1e1e3a;color:#777;padding:4px 9px;border-radius:4px;cursor:pointer;font-size:11px}
+.ctab.active{background:#6366f1;color:#fff;border-color:#6366f1}
+.cwrap{position:relative;height:175px}
+.nosel{color:#444;padding:50px;text-align:center;font-size:13px}
+.alist{display:flex;flex-direction:column;gap:9px;max-width:860px}
+.arow{display:flex;align-items:center;gap:14px;padding:11px 14px;background:#13132a;border-radius:8px;border-left:4px solid;flex-wrap:wrap}
+.an{font-weight:600;min-width:150px}
+.al{color:#555;font-size:12px;min-width:70px;text-transform:uppercase}
+.au{font-weight:700;font-size:12px;min-width:75px}
+.as{font-size:12px;color:#888}
+.ptbl{width:100%;border-collapse:collapse}
+.ptbl th{text-align:left;padding:9px 12px;background:#13132a;font-size:11px;color:#666;text-transform:uppercase;letter-spacing:.5px}
+.ptbl td{padding:9px 12px;border-bottom:1px solid #1a1a2e;font-size:13px}
+.ptbl tr:hover td{background:#13132a}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="logo">⚙️ Industrial OS</div>
+  <span style="color:#555;font-size:12px">Digital Twin · Predictive Maintenance</span>
+  <div class="live"><div class="dot"></div>LIVE</div>
+</div>
+<div class="sum" id="sum">Connecting...</div>
+<div class="tabs">
+  <button class="tab active" onclick="showTab('floor',this)">🏭 Factory Floor</button>
+  <button class="tab" onclick="showTab('alerts',this)">⚠️ Alerts <span class="bdg" id="ab">0</span></button>
+  <button class="tab" onclick="showTab('pred',this)">🔮 Predictions</button>
+</div>
+<div class="panel on" id="p-floor">
+  <div class="layout2">
+    <div class="grid" id="mgrid"></div>
+    <div id="detail"><div class="nosel">👆 Click a machine to inspect</div></div>
+  </div>
+</div>
+<div class="panel" id="p-alerts"><div class="alist" id="alist"></div></div>
+<div class="panel" id="p-pred">
+  <div style="overflow-x:auto">
+    <table class="ptbl"><thead><tr>
+      <th>Machine</th><th>Health</th><th>Wear %</th><th>Cycles Left</th><th>Est. Hours</th><th>Failure Risk</th><th>Recommendation</th>
+    </tr></thead><tbody id="ptbody"></tbody></table>
+  </div>
+</div>
+
+<script>
+const API = '';  // same origin
+const UC = {critical:'#ef4444',high:'#f97316',medium:'#eab308',low:'#22c55e'};
+let sel=null, cf='temperature_c', allMachines=[], chartHistory={};
+
+function showTab(n,b){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('p-'+n).classList.add('on');
+  b.classList.add('active');
+}
+
+async function get(path){ return fetch(API+path).then(r=>r.json()); }
+
+async function loadAll(){
+  try{
+    const [md,sm,al,pr] = await Promise.all([
+      get('/api/machines'), get('/api/analytics/factory-summary'),
+      get('/api/maintenance/alerts'), get('/api/analytics/predictions')
+    ]);
+    renderSummary(sm);
+    allMachines = md.machines||[];
+    renderCards();
+    renderAlerts(al);
+    renderPreds(pr);
+    if(sel){ sel=allMachines.find(m=>m.machine_id===sel.machine_id); if(sel)renderDetail(); }
+  }catch(e){}
+}
+
+function renderSummary(s){
+  if(!s||s.status==='no_data'){document.getElementById('sum').innerHTML='Waiting...';return;}
+  const chips=Object.entries(s.maintenance_urgency).filter(([,v])=>v>0)
+    .map(([k,v])=>`<span class="chip" style="background:${UC[k]}">${v} ${k}</span>`).join('');
+  document.getElementById('sum').innerHTML=`
+    <div class="stat"><div class="v">${s.running}/${s.total_machines}</div><div class="l">Running</div></div>
+    <div class="divd"></div>
+    <div class="stat"><div class="v" style="color:#ef4444">${s.faulted}</div><div class="l">Faulted</div></div>
+    <div class="divd"></div>
+    <div class="stat"><div class="v">${s.avg_temperature_c}°C</div><div class="l">Avg Temp</div></div>
+    <div class="divd"></div>
+    <div class="stat"><div class="v" style="color:${s.avg_health_score>60?'#22c55e':s.avg_health_score>30?'#eab308':'#ef4444'}">${s.avg_health_score}</div><div class="l">Avg Health</div></div>
+    <div class="divd"></div>
+    <div class="stat"><div class="v">${s.availability_pct}%</div><div class="l">Availability</div></div>
+    <div class="chips">${chips}</div>`;
+}
+
+function renderCards(){
+  document.getElementById('mgrid').innerHTML=allMachines.map(m=>{
+    const uc=UC[m.maintenance.maintenance_urgency];
+    const isSel=sel&&sel.machine_id===m.machine_id;
+    return `<div class="card ${isSel?'sel':''}" style="border-left:4px solid ${uc}" onclick="selectM('${m.machine_id}')">
+      <div class="ctop"><span class="cname">${m.machine_name}</span>
+        <span class="sbadge ${m.status==='running'?'sr':'sf'}">${m.status.toUpperCase()}</span></div>
+      <div class="csub">${m.line.replace('_',' ')} · ${m.machine_type}</div>
+      <div class="mets">
+        <div class="met"><div class="ml">Temperature</div><div class="mv">${m.metrics.temperature_c}°C</div></div>
+        <div class="met"><div class="ml">Vibration</div><div class="mv">${m.metrics.vibration_mm_s} mm/s</div></div>
+        <div class="met"><div class="ml">Current</div><div class="mv">${m.metrics.current_a} A</div></div>
+        <div class="met"><div class="ml">Total Cycles</div><div class="mv">${m.metrics.total_cycles.toLocaleString()}</div></div>
+      </div>
+      <div class="hrow"><label>Health</label>
+        <div class="hbar"><div class="hfill" style="width:${m.maintenance.health_score}%;background:${uc}"></div></div>
+        <span class="hval">${m.maintenance.health_score}</span></div>
+      <div class="utag" style="background:${uc}">${m.maintenance.maintenance_urgency.toUpperCase()} · ${m.maintenance.cycles_to_maintenance} cycles left</div>
+    </div>`;
+  }).join('');
+}
+
+function selectM(id){
+  sel=allMachines.find(m=>m.machine_id===id);
+  renderCards(); renderDetail();
+  loadHistory(id, cf);
+}
+
+const FIELDS=[
+  {key:'temperature_c',label:'Temp (°C)'},{key:'vibration_mm_s',label:'Vibration'},
+  {key:'current_a',label:'Current (A)'},{key:'wear_level',label:'Wear'},{key:'health_score',label:'Health'}
+];
+
+function renderDetail(){
+  if(!sel)return;
+  const m=sel, uc=UC[m.maintenance.maintenance_urgency];
+  const ftabs=FIELDS.map(f=>`<button class="ctab ${cf===f.key?'active':''}" onclick="switchF('${f.key}')">${f.label}</button>`).join('');
+  document.getElementById('detail').innerHTML=`
+    <div class="dbox">
+      <h3>📊 ${m.machine_name} <span style="font-size:11px;color:#555;font-weight:400">${m.machine_id} · ${m.line}</span></h3>
+      <div class="dgrid">
+        ${Object.entries(m.metrics).map(([k,v])=>`<div class="di"><label>${k.replace(/_/g,' ')}</label><span>${typeof v==='number'?v.toLocaleString():v}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="dbox">
+      <h3>🔮 Predictive Maintenance</h3>
+      <div class="dgrid">
+        <div class="di"><label>Health Score</label><span style="color:${uc}">${m.maintenance.health_score}/100</span></div>
+        <div class="di"><label>Wear Level</label><span style="color:${uc}">${(m.metrics.wear_level*100).toFixed(1)}%</span></div>
+        <div class="di"><label>Cycles to Service</label><span>${m.maintenance.cycles_to_maintenance.toLocaleString()}</span></div>
+        <div class="di"><label>Since Last Service</label><span>${m.maintenance.last_maintenance_cycles_ago.toLocaleString()} cycles</span></div>
+      </div>
+      <div class="rec" style="background:${uc}">${{critical:'⛔ CRITICAL — Stop & Service',high:'🔴 HIGH — Schedule This Shift',medium:'🟡 MEDIUM — Monitor Closely',low:'🟢 NORMAL — Operating Well'}[m.maintenance.maintenance_urgency]}</div>
+    </div>
+    <div class="dbox">
+      <h3>📈 Time Series</h3>
+      <div class="ctabs">${ftabs}</div>
+      <div class="cwrap"><canvas id="ch"></canvas></div>
+    </div>`;
+  drawChart();
+}
+
+function switchF(f){ cf=f; renderDetail(); if(sel)loadHistory(sel.machine_id,f); }
+
+async function loadHistory(id, field){
+  const d = await get(`/api/machines/${id}/history?field=${field}&hours=1`);
+  if(!chartHistory[id]) chartHistory[id]={};
+  chartHistory[id][field]=d.data||[];
+  drawChart();
+}
+
+function drawChart(){
+  const canvas=document.getElementById('ch');
+  if(!canvas||!sel)return;
+  const pts=(chartHistory[sel.machine_id]||{})[cf]||[];
+  if(pts.length<2)return;
+  const W=canvas.parentElement.offsetWidth,H=175;
+  canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  const vals=pts.map(p=>p.value);
+  const minV=Math.min(...vals),maxV=Math.max(...vals),range=maxV-minV||1;
+  const p={t:10,r:14,b:26,l:44};
+  const iW=W-p.l-p.r,iH=H-p.t-p.b;
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<=4;i++){
+    const y=p.t+(iH/4)*i;
+    ctx.strokeStyle='#1e1e3a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(p.l+iW,y);ctx.stroke();
+    ctx.fillStyle='#555';ctx.font='10px system-ui';ctx.textAlign='right';
+    ctx.fillText((maxV-(range/4)*i).toFixed(1),p.l-3,y+4);
+  }
+  [0,Math.floor(pts.length/2),pts.length-1].forEach(i=>{
+    if(!pts[i])return;
+    const x=p.l+(i/(pts.length-1))*iW;
+    ctx.fillStyle='#555';ctx.font='10px system-ui';ctx.textAlign='center';
+    ctx.fillText(new Date(pts[i].time).toLocaleTimeString(),x,H-5);
+  });
+  ctx.beginPath();ctx.strokeStyle='#6366f1';ctx.lineWidth=2;ctx.lineJoin='round';
+  pts.forEach((pt,i)=>{
+    const x=p.l+(i/(pts.length-1))*iW;
+    const y=p.t+iH-((pt.value-minV)/range)*iH;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  ctx.lineTo(p.l+iW,p.t+iH);ctx.lineTo(p.l,p.t+iH);ctx.closePath();
+  ctx.fillStyle='rgba(99,102,241,0.1)';ctx.fill();
+}
+
+function renderAlerts(data){
+  document.getElementById('ab').textContent=data.count;
+  document.getElementById('alist').innerHTML=data.count===0
+    ?'<div style="color:#22c55e;padding:30px;text-align:center">✅ All machines operating normally</div>'
+    :data.alerts.map(a=>`
+      <div class="arow" style="border-color:${UC[a.urgency]}">
+        <span class="an">${a.machine_name}</span>
+        <span class="al">${a.line.replace('_',' ')}</span>
+        <span class="au" style="color:${UC[a.urgency]}">${a.urgency.toUpperCase()}</span>
+        <span class="as">Health: ${a.health_score}</span>
+        <span class="as">Wear: ${(a.wear_level*100).toFixed(0)}%</span>
+        <span class="as">${a.cycles_to_maintenance} cycles left</span>
+        <span class="as" style="margin-left:auto;color:${a.status==='fault'?'#ef4444':'#22c55e'}">${a.status.toUpperCase()}</span>
+      </div>`).join('');
+}
+
+function renderPreds(data){
+  document.getElementById('ptbody').innerHTML=(data.predictions||[]).map(p=>{
+    const hc=p.health_score>60?'#22c55e':p.health_score>30?'#eab308':'#ef4444';
+    const rc=p.predicted_failure_risk_pct>70?'#ef4444':'#eab308';
+    return `<tr>
+      <td><strong>${p.machine_name}</strong></td>
+      <td style="color:${hc}">${p.health_score}</td>
+      <td>${(p.current_wear*100).toFixed(1)}%</td>
+      <td>${p.cycles_to_maintenance.toLocaleString()}</td>
+      <td>${p.predicted_maintenance_in_hours}h</td>
+      <td style="color:${rc}">${p.predicted_failure_risk_pct}%</td>
+      <td>${p.recommendation}</td>
+    </tr>`;
+  }).join('');
+}
+
+loadAll();
+setInterval(loadAll, 3000);
+window.addEventListener('resize',()=>{if(sel)drawChart();});
+</script>
+</body>
+</html>
